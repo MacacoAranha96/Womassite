@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Interação Balão</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; 
+            font-family: 'Arial Black', Gadget, sans-serif;
+            position: fixed;
+            background-image: url("spliced_2175x3795 .png");
+            background-repeat: no-repeat;
+            background-size: 130%; 
+        }
+
+        #container {
+            text-align: center;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        @keyframes flutuar {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .balao {
+            width: 150px; /* Tamanho base um pouco menor para dar espaço ao crescimento */
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Transição suave e elástica */
+            animation: flutuar 3s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        /* Classe para parar a flutuação ao clicar, focando apenas no crescimento */
+        .crescendo {
+            animation: none !important;
+        }
+
+        .escondido {
+            display: none !important;
+        }
+
+        .resultado-flex {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+        }
+
+        .wrapper-imagem {
+            position: relative;
+            display: inline-block;
+            background: transparent;
+        }
+
+        #resultado img.principal {
+            max-width: 70vw;
+            max-height: 70vh;
+            display: block;
+        }
+
+        .gif-lateral {
+            width: 80px;
+            height: auto;
+            z-index: 2;
+        }
+
+        .texto-sobreposto {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            margin: 0;
+            padding: 0;
+            color: #d81b60;
+            text-align: center;
+            pointer-events: none;
+            background: none;
+        }
+
+        h2 {
+            font-size: clamp(1.2rem, 4vw, 2.5rem);
+            line-height: 1.1;
+            text-transform: uppercase;
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.5);
+        }
+        
+        h1 {
+            color: black;
+            font-size: 10px; /* Aumentei um pouco para ficar legível */
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <img id="imagemInterativa" src="heart-baloon-png.png" class="balao">
+        
+        <div id="resultado" class="escondido">
+            <div class="resultado-flex">
+                <img src="826705_265d2.gif" class="gif-lateral">
+                
+                <div class="wrapper-imagem">
+                    <img src="28 Sem Título.png" class="principal">
+                    
+                    <div class="texto-sobreposto">
+                        <h2>FELIZ DIA<br>DAS<br><span style="color:#ff69b4">MULHERES</span></h2>
+                        <br><h1>feito por RI4N</h1>
+                    </div>
+                </div>
+
+                <img src="826705_265d2.gif" class="gif-lateral" style="transform: scaleX(-1);">
+            </div>
+        </div>
+    </div>
+
+    <audio id="meuAudio" src="dragon-studio-pop-402324.mp3"></audio>
+
+    <script>
+        let cliques = 0;
+        const img = document.getElementById('imagemInterativa');
+        const resultado = document.getElementById('resultado');
+        const som = document.getElementById('meuAudio');
+        
+        img.addEventListener('click', () => {
+            cliques++;
+            
+            // Remove a animação de flutuar no primeiro clique para não bugar a escala
+            img.classList.add('crescendo');
+
+            // Aumenta o balão: 1 = original, 1.4, 1.8, 2.2, 2.6...
+            const novaEscala = 1 + (cliques * 0.2);
+            img.style.transform = `scale(${novaEscala})`;
+
+            if (cliques >= 5) {
+                // Tenta tocar o som (navegadores podem bloquear se não houver interação)
+                som.play().catch(e => console.log("Áudio bloqueado pelo navegador"));
+                
+                img.classList.add('escondido');
+                resultado.classList.remove('escondido');
+            }
+        });
+
+        // Previne scroll acidental no mobile ao clicar rápido
+        document.addEventListener('touchmove', function(e) { 
+            if (e.scale !== 1) { e.preventDefault(); } 
+        }, { passive: false });
+    </script>
+</body>
+</html>
